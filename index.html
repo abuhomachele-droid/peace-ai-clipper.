@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peace AI Clipper</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif;padding:22px}
+header{text-align:center;padding:25px 5px}
+.logo{font-size:35px}
+h1{color:#8b83ff;margin:12px 0}
+p{color:#aab2c5;line-height:1.5}
+.card{background:#151c2c;padding:20px;border-radius:16px;margin:18px 0}
+input{width:100%;padding:15px;margin:9px 0;border:1px solid #39445b;border-radius:9px;background:#0b1220;color:white;font-size:15px}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:9px;background:#7568ff;color:white;font-weight:bold;font-size:16px}
+button:active{opacity:.8}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:12px}
+.small{font-size:12px;color:#8995aa}
+.result{background:#202a40;padding:12px;border-radius:9px;margin-top:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✂️</div>
+<h1>PEACE AI CLIPPER</h1>
+<p>Turn long videos into short video moments.</p>
+</header>
+
+<div class="card">
+<h3>1. Paste your YouTube link</h3>
+<input id="url" placeholder="Paste YouTube video URL here">
+<button onclick="loadVideo()">Load Video</button>
+<div id="preview"></div>
+</div>
+
+<div class="card">
+<h3>2. Choose your clip duration</h3>
+<p>Enter the beginning and ending time in seconds.</p>
+<input id="start" type="number" min="0" placeholder="Start time (e.g. 60)">
+<input id="end" type="number" min="1" placeholder="End time (e.g. 180)">
+<button onclick="makeClip()">Create Clip Link</button>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h3>About Peace AI Clipper</h3>
+<p>Free website interface. Use videos you own or have permission to edit. This first version previews videos and creates timestamp links; it does not yet render or download video clips.</p>
+<p class="small">Peace AI Clipper © 2026</p>
+</div>
+
+<script>
+let videoId="";
+
+function loadVideo(){
+const url=document.getElementById("url").value.trim();
+let id="";
+try{
+const u=new URL(url);
+if(u.hostname.includes("youtu.be")){
+id=u.pathname.slice(1);
+}else if(u.hostname.includes("youtube.com")){
+id=u.searchParams.get("v")||"";
+if(!id&&u.pathname.startsWith("/shorts/"))
+id=u.pathname.split("/")[2];
+}
+}catch(e){}
+if(!/^[a-zA-Z0-9_-]{11}$/.test(id)){
+alert("Please enter a valid YouTube video link.");
+return;
+}
+videoId=id;
+document.getElementById("preview").innerHTML=
+'<iframe class="video" src="https://www.youtube.com/embed/'+id+'" allowfullscreen></iframe>';
+}
+
+function makeClip(){
+if(!videoId){
+alert("Load a video first.");
+return;
+}
+const start=Number(document.getElementById("start").value);
+const end=Number(document.getElementById("end").value);
+if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){
+alert("Enter a valid start and end time.");
+return;
+}
+if(end-start>180){
+alert("Please choose a clip of 3 minutes or less.");
+return;
+}
+const link="https://www.youtube.com/embed/"+videoId+
+"?start="+Math.floor(start)+"&end="+Math.floor(end);
+document.getElementById("result").innerHTML=
+'<div class="result"><p>Your selected video segment is ready to preview.</p><a style="color:#aaa3ff" target="_blank" href="'+link+'">Open selected segment</a><button onclick="copyLink()">Copy segment link</button></div>';
+window.clipLink=link;
+}
+function copyLink(){
+if(window.clipLink){
+navigator.clipboard.writeText(window.clipLink)
+.then(()=>alert("Link copied!"))
+.catch(()=>alert("Please open and copy the link manually."));
+}
+}
+</script>
+</body>
+  </html>
+    
